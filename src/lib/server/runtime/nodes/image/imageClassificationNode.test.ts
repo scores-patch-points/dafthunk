@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
-import { ImageClassificationNode } from "./imageClassificationNode";
+import { DetrResnet50Node } from "./detrResnet50Node";
 import { Node } from "../../workflowTypes";
 
-describe("ImageClassificationNode", () => {
+describe("DetrResnet50Node", () => {
   const mockNode: Node = {
     id: "test-id",
-    name: "Test Image Classification",
-    type: "image-classification",
+    name: "Test DETR-ResNet-50",
+    type: "detr-resnet-50",
     position: { x: 0, y: 0 },
     inputs: [
       {
@@ -26,7 +26,7 @@ describe("ImageClassificationNode", () => {
   };
 
   it("should return error if image is not provided", async () => {
-    const node = new ImageClassificationNode(mockNode);
+    const node = new DetrResnet50Node(mockNode);
     const result = await node.execute({
       nodeId: "test-id",
       workflowId: "test-workflow",
@@ -38,7 +38,7 @@ describe("ImageClassificationNode", () => {
   });
 
   it("should return error if AI service is not available", async () => {
-    const node = new ImageClassificationNode(mockNode);
+    const node = new DetrResnet50Node(mockNode);
     const result = await node.execute({
       nodeId: "test-id",
       workflowId: "test-workflow",
@@ -68,7 +68,7 @@ describe("ImageClassificationNode", () => {
       },
     ]);
 
-    const node = new ImageClassificationNode(mockNode);
+    const node = new DetrResnet50Node(mockNode);
     const result = await node.execute({
       nodeId: "test-id",
       workflowId: "test-workflow",
@@ -110,7 +110,7 @@ describe("ImageClassificationNode", () => {
       .fn()
       .mockRejectedValue(new Error("image.data is not iterable"));
 
-    const node = new ImageClassificationNode(mockNode);
+    const node = new DetrResnet50Node(mockNode);
     const result = await node.execute({
       nodeId: "test-id",
       workflowId: "test-workflow",

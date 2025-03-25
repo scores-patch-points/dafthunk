@@ -2,14 +2,14 @@ import { BaseExecutableNode } from "../baseNode";
 import { ExecutionResult, NodeContext, NodeType } from "../../workflowTypes";
 
 /**
- * Image Classification node implementation
+ * DETR-ResNet-50 node implementation for object detection
  */
-export class ImageClassificationNode extends BaseExecutableNode {
+export class DetrResnet50Node extends BaseExecutableNode {
   public static readonly nodeType: NodeType = {
-    id: "image-classification",
-    name: "Image Classification",
-    type: "image-classification",
-    description: "Detects and classifies objects in images",
+    id: "detr-resnet-50",
+    name: "DETR-ResNet-50",
+    type: "detr-resnet-50",
+    description: "Detects and classifies objects in images using DETR-ResNet-50 model",
     category: "Image",
     icon: "image",
     inputs: [
