@@ -6,8 +6,8 @@ import { BaseExecutableNode } from "../baseNode";
  */
 export class WhisperNode extends BaseExecutableNode {
   public static readonly nodeType: NodeType = {
-    id: "speech-recognition",
-    name: "Speech Recognition",
+    id: "whisper",
+    name: "Whisper",
     type: "speech-recognition",
     description:
       "Transcribes speech from audio files using OpenAI's Whisper model",
