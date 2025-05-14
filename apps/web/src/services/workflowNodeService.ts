@@ -1,15 +1,16 @@
 import { Node as ReactFlowNode, XYPosition } from "@xyflow/react";
-import { API_BASE_URL } from "../config/api";
 import { Node, NodeType, GetNodeTypesResponse } from "@dafthunk/types";
 import { NodeExecutionState } from "@/components/workflow/workflow-types.tsx";
 import { WorkflowNodeType } from "@/components/workflow/workflow-types";
 import useSWR from "swr";
 import { makeOrgRequest } from "./utils";
-import { useAuth } from "@/components/authContext";
 
 // Base endpoint for node types
-const API_ENDPOINT_BASE = "/types";
+const API_ENDPOINT = "/types";
 
+/**
+ * Interface for the useNodeTypes hook return value
+ */
 interface UseNodeTypes {
   nodeTypes: NodeType[];
   nodeTypesError: Error | null;
@@ -18,25 +19,28 @@ interface UseNodeTypes {
 }
 
 /**
- * Hook to fetch all available node types for the current organization
+ * Hook to fetch all available node types for a specific organization
+ * @param orgHandle The organization handle
  */
-export const useNodeTypes = (): UseNodeTypes => {
-  const { organization } = useAuth();
-  const orgHandle = organization?.handle;
-
+export const useNodeTypes = (orgHandle: string | undefined): UseNodeTypes => {
   // Create a unique SWR key that includes the organization handle
-  const swrKey = orgHandle ? `/${orgHandle}${API_ENDPOINT_BASE}` : null;
+  const swrKey = orgHandle ? `/${orgHandle}${API_ENDPOINT}` : null;
 
   const { data, error, isLoading, mutate } = useSWR(
     swrKey,
     swrKey && orgHandle
       ? async () => {
-          const response = await makeOrgRequest<GetNodeTypesResponse>(
-            orgHandle,
-            API_ENDPOINT_BASE,
-            ""
-          );
-          return response.nodeTypes;
+          try {
+            const response = await makeOrgRequest<GetNodeTypesResponse>(
+              orgHandle,
+              API_ENDPOINT,
+              ""
+            );
+            return response.nodeTypes;
+          } catch (err) {
+            console.error("Error fetching node types:", err);
+            throw err;
+          }
         }
       : null
   );
@@ -105,14 +109,16 @@ export function updateNodeExecutionState(
 }
 
 /**
- * Legacy function to fetch available node types from the API
- * @deprecated Use useNodeTypes hook instead
+ * Fetch all available node types for a specific organization
+ * @param orgHandle The organization handle
  */
-export async function fetchNodeTypes(orgHandle: string): Promise<readonly NodeType[]> {
+export const fetchNodeTypes = async (
+  orgHandle: string
+): Promise<NodeType[]> => {
   try {
     const response = await makeOrgRequest<GetNodeTypesResponse>(
       orgHandle,
-      API_ENDPOINT_BASE,
+      API_ENDPOINT,
       ""
     );
     return response.nodeTypes;
@@ -122,4 +128,4 @@ export async function fetchNodeTypes(orgHandle: string): Promise<readonly NodeTy
       `Failed to load node types: ${error instanceof Error ? error.message : "Unknown error"}`
     );
   }
-}
+};
