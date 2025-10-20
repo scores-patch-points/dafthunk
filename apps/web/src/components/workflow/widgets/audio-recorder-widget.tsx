@@ -27,9 +27,13 @@ export type AudioRecorderConfig = Omit<
 export const AudioRecorderWidgetMeta = {
   nodeTypes: ["audio-recorder"],
   inputField: "value",
-  createConfig: (_nodeId: string, inputs: WorkflowParameter[]): AudioRecorderConfig => {
+  createConfig: (
+    _nodeId: string,
+    inputs: WorkflowParameter[]
+  ): AudioRecorderConfig => {
     const value = inputs.find((i) => i.id === "value")?.value as string;
-    const sampleRate = inputs.find((i) => i.id === "sampleRate")?.value as number;
+    const sampleRate = inputs.find((i) => i.id === "sampleRate")
+      ?.value as number;
     const channels = inputs.find((i) => i.id === "channels")?.value as number;
 
     return {

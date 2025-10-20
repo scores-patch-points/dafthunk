@@ -33,7 +33,10 @@ export type DatasetSelectorConfig = Omit<
 export const DatasetSelectorWidgetMeta = {
   nodeTypes: ["rag-ai-search", "rag-search"],
   inputField: "datasetId",
-  createConfig: (nodeId: string, inputs: WorkflowParameter[]): DatasetSelectorConfig => {
+  createConfig: (
+    nodeId: string,
+    inputs: WorkflowParameter[]
+  ): DatasetSelectorConfig => {
     const value = inputs.find((i) => i.id === "datasetId")?.value as string;
 
     return {

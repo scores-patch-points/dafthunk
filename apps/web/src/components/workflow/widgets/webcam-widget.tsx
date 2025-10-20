@@ -26,7 +26,10 @@ export type WebcamConfig = Omit<
 export const WebcamWidgetMeta = {
   nodeTypes: ["webcam"],
   inputField: "value",
-  createConfig: (_nodeId: string, inputs: WorkflowParameter[]): WebcamConfig => {
+  createConfig: (
+    _nodeId: string,
+    inputs: WorkflowParameter[]
+  ): WebcamConfig => {
     const value = inputs.find((i) => i.id === "value")?.value as string;
     const width = inputs.find((i) => i.id === "width")?.value as number;
     const height = inputs.find((i) => i.id === "height")?.value as number;
