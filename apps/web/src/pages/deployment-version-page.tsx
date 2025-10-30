@@ -335,7 +335,7 @@ export function DeploymentVersionPage() {
                     nodeTemplates={nodeTemplates}
                     validateConnection={validateConnection}
                     createObjectUrl={createObjectUrl}
-                    readonly={true}
+                    disabled={true}
                   />
                 )}
                 {nodes.length === 0 && (

@@ -225,7 +225,7 @@ export function ExecutionDetailPage() {
                   validateConnection={handleValidateConnection}
                   initialWorkflowExecution={workflowBuilderExecution}
                   createObjectUrl={createObjectUrl}
-                  readonly={true}
+                  disabled={true}
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center h-full">
