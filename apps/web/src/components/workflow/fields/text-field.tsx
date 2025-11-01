@@ -1,4 +1,3 @@
-import { CodeBlock } from "@/components/docs/code-block";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/utils/utils";
 
@@ -6,7 +5,6 @@ import { ClearButton } from "./clear-button";
 import type { FieldWidgetProps } from "./types";
 
 export function TextFieldWidget({
-  input,
   value,
   onChange,
   onClear,
@@ -16,7 +14,6 @@ export function TextFieldWidget({
   active,
   connected,
 }: FieldWidgetProps) {
-  const placeholder = input.type === "json" ? "Enter JSON" : "Enter text";
   const hasValue = value !== undefined && value !== "";
   const stringValue = value !== undefined ? String(value) : "";
 
@@ -34,31 +31,7 @@ export function TextFieldWidget({
     );
   }
 
-  // Disabled state with value - JSON type shows code block
-  if (disabled && input.type === "json") {
-    let formattedValue = stringValue;
-    try {
-      const parsed = JSON.parse(stringValue);
-      formattedValue = JSON.stringify(parsed, null, 2);
-    } catch {
-      // If not valid JSON, just show as-is
-    }
-
-    return (
-      <div
-        className={cn(
-          "border border-border rounded-md bg-muted/50 overflow-auto",
-          className
-        )}
-      >
-        <CodeBlock language="json" className="text-xs my-0 [&_pre]:p-2">
-          {formattedValue}
-        </CodeBlock>
-      </div>
-    );
-  }
-
-  // Disabled state with value - string type shows plain text
+  // Disabled state with value - shows plain text
   if (disabled) {
     return (
       <div
@@ -78,10 +51,9 @@ export function TextFieldWidget({
       <Textarea
         value={stringValue}
         onChange={(e) => onChange(e.target.value || undefined)}
-        placeholder={placeholder}
+        placeholder="Enter text"
         className={cn(
           "resize-y text-xs rounded-md",
-          input.type === "json" && "font-mono",
           active && "border border-blue-500",
           !active && "border border-neutral-300 dark:border-neutral-700"
         )}
