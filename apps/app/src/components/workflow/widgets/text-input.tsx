@@ -1,59 +1,26 @@
-import { useEffect, useRef, useState } from "react";
-
-import { Input } from "@/components/ui/input";
 import { cn } from "@/utils/utils";
 
+import { TextField } from "../fields/text-field";
 import type { BaseWidgetProps } from "./widget";
-import { createWidget, getInputValue, useDebouncedChange } from "./widget";
+import { createWidget, getInputValue } from "./widget";
 
-interface InputTextWidgetProps extends BaseWidgetProps {
+interface TextInputWidgetProps extends BaseWidgetProps {
   value: string;
-  placeholder?: string;
 }
 
-function InputTextWidget({
+function TextInputWidget({
   value,
-  placeholder,
   onChange,
   className,
   readonly = false,
-}: InputTextWidgetProps) {
-  // Use local state for immediate UI updates
-  const [localValue, setLocalValue] = useState(value || "");
-  const isUserTypingRef = useRef(false);
-
-  // Debounce the actual node update
-  const { debouncedOnChange } = useDebouncedChange(onChange, 300);
-
-  // Sync local state when prop value changes (e.g., from external updates)
-  // but only if user is not currently typing
-  useEffect(() => {
-    if (!isUserTypingRef.current) {
-      setLocalValue(value || "");
-    }
-  }, [value]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!readonly) {
-      const newValue = e.target.value;
-      isUserTypingRef.current = true;
-      setLocalValue(newValue);
-      debouncedOnChange(newValue);
-
-      // Reset typing flag after debounce completes
-      setTimeout(() => {
-        isUserTypingRef.current = false;
-      }, 350);
-    }
-  };
-
+}: TextInputWidgetProps) {
   return (
-    <div className={cn("p-2", className)}>
-      <Input
-        value={localValue}
-        onChange={handleChange}
-        placeholder={placeholder || "Enter text..."}
-        className="text-xs leading-tight h-6 px-1.5"
+    <div className={cn("p-2 h-full w-full", className)}>
+      <TextField
+        parameter={{ id: "input", name: "value", type: "string" }}
+        value={value ?? ""}
+        onChange={onChange}
+        onClear={() => onChange("")}
         disabled={readonly}
       />
     </div>
@@ -61,11 +28,10 @@ function InputTextWidget({
 }
 
 export const textInputWidget = createWidget({
-  component: InputTextWidget,
-  nodeTypes: ["input-text"],
+  component: TextInputWidget,
+  nodeTypes: ["text-input"],
   inputField: "value",
   extractConfig: (_nodeId, inputs) => ({
     value: getInputValue(inputs, "value", ""),
-    placeholder: getInputValue(inputs, "placeholder"),
   }),
 });
