@@ -1,65 +1,50 @@
-import { NodeExecution, NodeType } from "@dafthunk/types";
+import type { NodeExecution, NodeType } from "@dafthunk/types";
 
+import type { NodeContext } from "../types";
 import { ExecutableNode } from "../types";
-import { NodeContext } from "../types";
 
 /**
- * AudioRecorder node implementation
- * This node provides an audio recorder widget that allows users to record audio from their microphone
- * and outputs the recording as an audio reference.
+ * AudioInput node implementation
+ * This node provides an audio input widget that outputs an audio reference.
  */
 export class AudioInputNode extends ExecutableNode {
   public static readonly nodeType: NodeType = {
     id: "audio-input",
     name: "Audio Input",
     type: "audio-input",
-    description: "A widget for recording audio from the microphone",
-    tags: ["Widget", "Audio", "Record"],
-    icon: "mic",
+    description: "An audio input widget for uploading audio files",
+    tags: ["Widget", "Audio", "Input"],
+    icon: "music",
     documentation:
-      "This node provides an audio recorder widget that allows users to record audio from their microphone and outputs the recording.",
+      "This node provides an audio input widget for uploading audio files.",
+    inlinable: true,
     inputs: [
       {
         name: "value",
         type: "audio",
-        description: "Current audio recording as a reference",
+        description: "Current audio value",
         hidden: true,
-      },
-      {
-        name: "sampleRate",
-        type: "number",
-        description: "Audio sample rate in Hz",
-        hidden: true,
-        value: 44100,
-      },
-      {
-        name: "channels",
-        type: "number",
-        description: "Number of audio channels",
-        hidden: true,
-        value: 1,
       },
     ],
     outputs: [
       {
-        name: "audio",
+        name: "value",
         type: "audio",
-        description: "The recorded audio as a reference",
+        description: "The uploaded audio",
       },
     ],
   };
 
   async execute(context: NodeContext): Promise<NodeExecution> {
     try {
-      const { value } = context.inputs;
+      const value = context.inputs.value;
 
-      // If no value is provided, fail
       if (!value) {
-        return this.createErrorResult("No audio data provided");
+        return this.createErrorResult("No audio provided");
       }
 
       return this.createSuccessResult({
-        audio: value,
+        value,
       });
     } catch (error) {
       return this.createErrorResult(
