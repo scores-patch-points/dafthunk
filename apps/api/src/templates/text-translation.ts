@@ -9,25 +9,25 @@ export const textTranslationTemplate: WorkflowTemplate = {
   description: "Translate text between different languages",
   category: "text-processing",
   type: "manual",
-  tags: ["translation", "language", "ai", "text"],
+  tags: ["text", "translation", "ai"],
   nodes: [
     TextAreaNode.create({
-      id: "text-input-1",
+      id: "input-1",
       position: { x: 100, y: 100 },
-      description: "Enter text to translate",
-      inputs: { placeholder: "Enter text to translate...", rows: 4 },
+      description: "Text to translate",
+      inputs: { placeholder: "Enter text here...", rows: 4 },
     }),
     M2m10012bNode.create({
-      id: "translation-1",
+      id: "translator-1",
       position: { x: 500, y: 100 },
-      description: "Multilingual translation model",
+      description: "Translate text",
       inputs: { sourceLang: "en", targetLang: "es" },
     }),
   ],
   edges: [
     {
-      source: "text-input-1",
-      target: "translation-1",
+      source: "input-1",
+      target: "translator-1",
       sourceOutput: "value",
       targetInput: "text",
     },
