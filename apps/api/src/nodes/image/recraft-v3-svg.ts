@@ -14,7 +14,13 @@ interface ReplicatePrediction {
   error?: string;
 }
 
-const STYLE_OPTIONS = ["any", "engraving", "line_art", "line_circuit", "linocut"] as const;
+const STYLE_OPTIONS = [
+  "any",
+  "engraving",
+  "line_art",
+  "line_circuit",
+  "linocut",
+] as const;
 
 const SIZE_OPTIONS = [
   "1024x1024",
@@ -71,13 +77,21 @@ export class RecraftV3SvgNode extends ExecutableNode {
     type: "recraft-v3-svg",
     description:
       "Generates SVG vector graphics from text prompts using Recraft V3 AI",
-    tags: ["AI", "Image", "Replicate", "SVG", "Vector", "Generate", "Text-to-Image"],
+    tags: [
+      "AI",
+      "Image",
+      "Replicate",
+      "SVG",
+      "Vector",
+      "Generate",
+      "Text-to-Image",
+    ],
     icon: "pen-tool",
     documentation:
       "This node generates scalable vector graphics (SVG) from text prompts using the Recraft V3 SVG model via Replicate. Supports multiple styles including engraving, line art, and linocut.",
     referenceUrl: "https://replicate.com/recraft-ai/recraft-v3-svg",
     inlinable: false,
-    usage: 10,
+    usage: 80,
     inputs: [
       {
         name: "prompt",
@@ -103,8 +117,7 @@ export class RecraftV3SvgNode extends ExecutableNode {
       {
         name: "aspect_ratio",
         type: "string",
-        description:
-          "Aspect ratio (e.g., 1:1, 16:9). Overrides size if set.",
+        description: "Aspect ratio (e.g., 1:1, 16:9). Overrides size if set.",
         value: "",
         hidden: true,
       },
