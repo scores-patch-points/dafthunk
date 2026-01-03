@@ -268,6 +268,17 @@ export class TrellisNode extends ExecutableNode {
             hasOutput: !!prediction.output,
           })
         );
+
+        // Add a minimum delay between polls to avoid hitting subrequest limits
+        // The Prefer header should already throttle, but this is a safety net
+        // For 6-7 min execution time, 10s delay = ~42 polls max (well under 1000 paid tier limit)
+        if (
+          prediction.status !== "succeeded" &&
+          prediction.status !== "failed" &&
+          prediction.status !== "canceled"
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 10000)); // 10 second delay
+        }
       }
 
       if (prediction.status === "failed") {
