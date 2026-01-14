@@ -12,7 +12,7 @@ export class ListPostsRedditNode extends ExecutableNode {
     name: "List Posts (Reddit)",
     type: "list-posts-reddit",
     description: "List posts from a subreddit",
-    tags: ["Social", "/Reddit", "Post", "List"],
+    tags: ["Social", "Reddit", "Post", "List"],
     icon: "list",
     documentation:
       "This node retrieves posts from a subreddit. Supports filtering by hot, new, top, rising, or controversial. Requires a connected Reddit integration.",
@@ -158,6 +158,7 @@ export class ListPostsRedditNode extends ExecutableNode {
               name: string;
               title: string;
               author: string;
+              subreddit: string;
               score: number;
               num_comments: number;
               created_utc: number;
@@ -170,7 +171,20 @@ export class ListPostsRedditNode extends ExecutableNode {
         };
       };
 
-      const posts = result.data.children.map((child) => child.data);
+      const posts = result.data.children.map((child) => ({
+        id: child.data.id,
+        name: child.data.name,
+        title: child.data.title,
+        author: child.data.author,
+        subreddit: child.data.subreddit,
+        score: child.data.score,
+        numComments: child.data.num_comments,
+        createdUtc: child.data.created_utc,
+        permalink: child.data.permalink,
+        url: child.data.url,
+        selftext: child.data.selftext,
+        over18: child.data.over_18,
+      }));
 
       return this.createSuccessResult({
         posts,
