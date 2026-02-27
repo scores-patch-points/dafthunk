@@ -133,7 +133,7 @@ export class AppendVideosNode extends MultiStepNode {
         const response = await stub.fetch("http://container/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ videos: presignedUrls }),
+          body: JSON.stringify({ type: "concat", videos: presignedUrls }),
         });
 
         if (!response.ok) {
