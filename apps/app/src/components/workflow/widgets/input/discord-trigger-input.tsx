@@ -5,6 +5,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -16,6 +17,9 @@ import { updateNodeInput } from "../../workflow-context";
 import type { WorkflowParameter } from "../../workflow-types";
 import type { BaseWidgetProps } from "../widget";
 import { createWidget, getInputValue, useDebouncedChange } from "../widget";
+import { DiscordBotCreateDialog } from "./discord-bot-create-dialog";
+
+const CREATE_NEW_SENTINEL = "__create_new__";
 
 interface DiscordTriggerInputProps extends BaseWidgetProps {
   nodeId: string;
@@ -32,9 +36,11 @@ function DiscordTriggerInputWidget({
   className,
   disabled = false,
 }: DiscordTriggerInputProps) {
-  const { discordBots, isDiscordBotsLoading } = useDiscordBots();
+  const { discordBots, isDiscordBotsLoading, mutateDiscordBots } =
+    useDiscordBots();
   const { updateNodeData, edges, deleteEdge } = useWorkflow();
   const [localCommand, setLocalCommand] = useState(commandName ?? "");
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   const { debouncedOnChange } = useDebouncedChange((value) => {
     updateNodeInput(
@@ -49,6 +55,10 @@ function DiscordTriggerInputWidget({
   }, 300);
 
   const handleBotChange = (value: string) => {
+    if (value === CREATE_NEW_SENTINEL) {
+      setIsCreateDialogOpen(true);
+      return;
+    }
     updateNodeInput(
       nodeId,
       "discordBotId",
@@ -58,6 +68,20 @@ function DiscordTriggerInputWidget({
       edges,
       deleteEdge
     );
+  };
+
+  const handleBotCreated = async (botId: string) => {
+    await mutateDiscordBots?.();
+    updateNodeInput(
+      nodeId,
+      "discordBotId",
+      botId,
+      inputs,
+      updateNodeData,
+      edges,
+      deleteEdge
+    );
+    setIsCreateDialogOpen(false);
   };
 
   const handleCommandChange = (value: string) => {
@@ -83,6 +107,8 @@ function DiscordTriggerInputWidget({
               {bot.name}
             </SelectItem>
           ))}
+          <SelectSeparator />
+          <SelectItem value={CREATE_NEW_SENTINEL}>+ New Bot</SelectItem>
         </SelectContent>
       </Select>
       <Input
@@ -92,6 +118,11 @@ function DiscordTriggerInputWidget({
         disabled={disabled}
         className="h-6 text-xs px-1.5 font-mono"
       />
+      <DiscordBotCreateDialog
+        isOpen={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+        onCreated={handleBotCreated}
+      />
     </div>
   );
 }
@@ -100,6 +131,7 @@ export const discordTriggerInputWidget = createWidget({
   component: DiscordTriggerInputWidget,
   nodeTypes: ["receive-discord-message"],
   inputField: "commandName",
+  managedFields: ["discordBotId"],
   extractConfig: (nodeId, inputs) => ({
     nodeId,
     discordBotId: getInputValue(inputs, "discordBotId", ""),
