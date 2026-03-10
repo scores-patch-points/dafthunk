@@ -13,11 +13,11 @@ export class HttpRequestNode extends ExecutableNode {
     name: "HTTP Request",
     type: "http-request",
     description:
-      "Extracts information from the HTTP request sent by the trigger.",
+      "Receives an HTTP request and returns the response synchronously.",
     tags: ["Data", "Parameter", "HTTP"],
     icon: "log-in",
     documentation:
-      "This node extracts HTTP request information from the context, including method, URL, headers, and query parameters.",
+      "This node receives an HTTP request via an endpoint. The workflow executes synchronously and returns a response via the HTTP Response node.",
     inlinable: true,
     trigger: true,
     inputs: [
