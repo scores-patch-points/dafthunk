@@ -17,7 +17,8 @@ interface CrawlStatusResult {
   result: {
     id: string;
     status: string;
-    data?: CrawlPage[];
+    records?: CrawlPage[];
+    cursor?: string;
   };
 }
 
@@ -39,19 +40,16 @@ export class CloudflareBrowserCrawlNode extends MultiStepNode {
     id: "cloudflare-browser-crawl",
     name: "Browser Crawl",
     type: "cloudflare-browser-crawl",
-    description:
-      "Crawl multiple pages starting from a URL using Cloudflare Browser Rendering.",
-    documentation: `Crawls multiple pages starting from a URL. The crawl follows links up to the configured depth and limit.
-
-### Output formats
+    description: "Crawl a website and return all pages at once.",
+    documentation: `Crawls a website starting from a URL and returns all the crawled pages in a single output. This is the simplest way to crawl a site when you expect a manageable number of pages.
 
 By default returns markdown. You can request multiple formats: \`html\`, \`markdown\`, \`json\`.
 
-### How it works
+### When to use this node
 
-1. Submits a crawl job to Cloudflare
-2. Polls until the job completes (or times out)
-3. Returns all crawled pages
+Use **Browser Crawl** when crawling small to medium sites (up to a few hundred pages). All results are returned at once in the \`pages\` output.
+
+For large crawls (thousands of pages), use **Browser Crawl Start** + **Browser Crawl Fetch** instead to process results page by page without loading everything into memory.
 
 See [Cloudflare Browser Rendering Crawl Endpoint](https://developers.cloudflare.com/browser-rendering/rest-api/crawl-endpoint/) for details.`,
     referenceUrl:
@@ -223,7 +221,8 @@ See [Cloudflare Browser Rendering Crawl Endpoint](https://developers.cloudflare.
         "completed",
         "errored",
         "cancelled_by_user",
-        "cancelled_by_system",
+        "cancelled_due_timeout",
+        "cancelled_due_to_limits",
       ]);
 
       let status = job.status;
@@ -253,7 +252,8 @@ See [Cloudflare Browser Rendering Crawl Endpoint](https://developers.cloudflare.
         return this.createErrorResult("Crawl job failed.");
       }
       if (status.startsWith("cancelled")) {
-        return this.createErrorResult(`Crawl job was cancelled: ${status}`);
+        const reason = status.replace("cancelled_", "").replace(/_/g, " ");
+        return this.createErrorResult(`Crawl job was cancelled (${reason}).`);
       }
       if (!terminalStatuses.has(status)) {
         return this.createErrorResult(
@@ -261,18 +261,28 @@ See [Cloudflare Browser Rendering Crawl Endpoint](https://developers.cloudflare.
         );
       }
 
-      // Fetch full results
-      const pages = await doStep(async () => {
-        const response = await fetch(`${baseUrl}/${job.id}`, { headers });
-        if (!response.ok) {
-          const text = await response.text();
-          throw new Error(
-            `Failed to fetch crawl results: ${response.status} ${text}`
-          );
-        }
-        const json = (await response.json()) as CrawlStatusResult;
-        return json.result.data ?? [];
-      });
+      // Fetch full results (paginated via cursor)
+      const pages: CrawlPage[] = [];
+      let cursor: string | undefined;
+
+      do {
+        const pageResult = await doStep(async () => {
+          const params = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+          const response = await fetch(`${baseUrl}/${job.id}${params}`, {
+            headers,
+          });
+          if (!response.ok) {
+            const text = await response.text();
+            throw new Error(
+              `Failed to fetch crawl results: ${response.status} ${text}`
+            );
+          }
+          return (await response.json()) as CrawlStatusResult;
+        });
+
+        pages.push(...(pageResult.result.records ?? []));
+        cursor = pageResult.result.cursor;
+      } while (cursor);
 
       const usage = calculateBrowserUsage(Date.now() - startTime);
       return this.createSuccessResult({ pages, count: pages.length }, usage);
