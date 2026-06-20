@@ -44,6 +44,11 @@ const FIELD_TYPE_TO_PARAMETER_TYPE: Record<FieldType, string> = {
   boolean: "boolean",
   datetime: "date",
   json: "json",
+  image: "image",
+  document: "document",
+  audio: "audio",
+  video: "video",
+  blob: "blob",
 };
 
 interface SchemaComposeInputProps extends BaseWidgetProps {
@@ -270,7 +275,7 @@ function SchemaComposeInputWidget({
 
 export const schemaComposeInputWidget = createWidget({
   component: SchemaComposeInputWidget,
-  nodeTypes: ["json-schema-compose"],
+  nodeTypes: ["json-schema-compose", "form-response"],
   inputField: "schema",
   extractConfig: (nodeId, inputs, _outputs, metadata) => ({
     nodeId,

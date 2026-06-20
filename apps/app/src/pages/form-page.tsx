@@ -3,6 +3,12 @@ import Loader2 from "lucide-react/icons/loader-2";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 
+import {
+  isFormValid,
+  SchemaFieldInput,
+  type SchemaFormField,
+  submitSchemaForm,
+} from "@/components/forms/schema-form";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,26 +18,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { getApiBaseUrl } from "@/config/api";
 
 // ── Types ───────────────────────────────────────────────────────────────
 
-interface SchemaField {
-  name: string;
-  type: string;
-  required?: boolean;
-  label?: string;
-  defaultValue?: string;
-}
-
 interface FormConfig {
   title: string;
   description?: string;
-  fields: SchemaField[];
+  fields: SchemaFormField[];
   submitted: boolean;
 }
 
@@ -42,118 +36,6 @@ type FormState =
   | { status: "success" }
   | { status: "already_submitted" }
   | { status: "error"; message: string };
-
-// ── Schema Field Renderer ───────────────────────────────────────────────
-
-function SchemaFieldInput({
-  field,
-  value,
-  onChange,
-  disabled,
-}: {
-  field: SchemaField;
-  value: unknown;
-  onChange: (value: unknown) => void;
-  disabled: boolean;
-}) {
-  const displayLabel = field.label || field.name;
-
-  switch (field.type) {
-    case "boolean":
-      return (
-        <div className="flex items-center gap-3">
-          <Switch
-            id={field.name}
-            checked={!!value}
-            onCheckedChange={onChange}
-            disabled={disabled}
-          />
-          <Label htmlFor={field.name}>{displayLabel}</Label>
-        </div>
-      );
-
-    case "number":
-    case "integer":
-      return (
-        <div className="space-y-2">
-          <Label htmlFor={field.name}>
-            {displayLabel}
-            {field.required && <span className="text-destructive"> *</span>}
-          </Label>
-          <Input
-            id={field.name}
-            type="number"
-            step={field.type === "integer" ? "1" : "any"}
-            value={value !== undefined && value !== null ? String(value) : ""}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v === "") {
-                onChange(undefined);
-              } else {
-                onChange(
-                  field.type === "integer" ? parseInt(v, 10) : parseFloat(v)
-                );
-              }
-            }}
-            disabled={disabled}
-          />
-        </div>
-      );
-
-    case "datetime":
-      return (
-        <div className="space-y-2">
-          <Label htmlFor={field.name}>
-            {displayLabel}
-            {field.required && <span className="text-destructive"> *</span>}
-          </Label>
-          <Input
-            id={field.name}
-            type="datetime-local"
-            value={(value as string) ?? ""}
-            onChange={(e) => onChange(e.target.value || undefined)}
-            disabled={disabled}
-          />
-        </div>
-      );
-
-    case "json":
-      return (
-        <div className="space-y-2">
-          <Label htmlFor={field.name}>
-            {displayLabel}
-            {field.required && <span className="text-destructive"> *</span>}
-          </Label>
-          <Textarea
-            id={field.name}
-            placeholder="Enter JSON..."
-            value={(value as string) ?? ""}
-            onChange={(e) => onChange(e.target.value || undefined)}
-            rows={3}
-            className="font-mono text-sm"
-            disabled={disabled}
-          />
-        </div>
-      );
-
-    default:
-      return (
-        <div className="space-y-2">
-          <Label htmlFor={field.name}>
-            {displayLabel}
-            {field.required && <span className="text-destructive"> *</span>}
-          </Label>
-          <Input
-            id={field.name}
-            type="text"
-            value={(value as string) ?? ""}
-            onChange={(e) => onChange(e.target.value || undefined)}
-            disabled={disabled}
-          />
-        </div>
-      );
-  }
-}
 
 // ── Form Page ───────────────────────────────────────────────────────────
 
@@ -209,11 +91,8 @@ export function FormPage() {
 
     try {
       const apiBaseUrl = getApiBaseUrl();
-      const res = await fetch(`${apiBaseUrl}/forms/${signedToken}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      const url = `${apiBaseUrl}/forms/${signedToken}`;
+      const res = await submitSchemaForm(url, state.config.fields, values);
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -243,14 +122,7 @@ export function FormPage() {
       ? state.config
       : null;
 
-  const isValid = config
-    ? config.fields
-        .filter((f) => f.required)
-        .every((f) => {
-          const v = values[f.name];
-          return v !== undefined && v !== null && v !== "";
-        })
-    : false;
+  const isValid = config ? isFormValid(config.fields, values) : false;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted p-4">
