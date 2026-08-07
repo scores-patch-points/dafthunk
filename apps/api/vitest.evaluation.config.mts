@@ -36,6 +36,18 @@ export default defineConfig({
     cloudflareTest({
       wrangler: { configPath: "./wrangler.evaluation.jsonc" },
       main: "./src/test-entry.ts",
+      /**
+       * The suite runs inside workerd, which does not inherit the host shell's
+       * environment: `process.env.EVAL_RUNS` reads as undefined there however
+       * the command was invoked, so the sample count silently stayed at 1 and
+       * every result this suite has ever produced was a single sample. A
+       * build-time `define` was tried first and does not reach the worker
+       * bundle either. A binding is the supported way in, and the config file
+       * is the last hop that still has the host environment in scope.
+       */
+      miniflare: {
+        bindings: { EVAL_RUNS: process.env.EVAL_RUNS ?? "1" },
+      },
     }),
   ],
   test: {
